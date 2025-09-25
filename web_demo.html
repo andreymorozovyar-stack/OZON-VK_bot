@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Демо бота ВК для ПВЗ Озон</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+            max-width: 1200px;
+            width: 100%;
+            display: flex;
+            min-height: 600px;
+        }
+
+        .sidebar {
+            background: #2c3e50;
+            color: white;
+            padding: 30px;
+            width: 300px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .logo p {
+            color: #bdc3c7;
+            font-size: 14px;
+        }
+
+        .user-selector {
+            margin-bottom: 30px;
+        }
+
+        .user-selector h3 {
+            margin-bottom: 15px;
+            color: #ecf0f1;
+        }
+
+        .user-option {
+            background: #34495e;
+            border: none;
+            color: white;
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            text-align: left;
+            transition: background 0.3s;
+        }
+
+        .user-option:hover {
+            background: #3498db;
+        }
+
+        .user-option.active {
+            background: #e74c3c;
+        }
+
+        .features {
+            flex: 1;
+        }
+
+        .features h3 {
+            margin-bottom: 15px;
+            color: #ecf0f1;
+        }
+
+        .feature-list {
+            list-style: none;
+        }
+
+        .feature-list li {
+            padding: 8px 0;
+            color: #bdc3c7;
+            font-size: 14px;
+        }
+
+        .feature-list li:before {
+            content: "✓ ";
+            color: #27ae60;
+            font-weight: bold;
+        }
+
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #f8f9fa;
+        }
+
+        .chat-header {
+            background: #007bff;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .chat-header h2 {
+            margin-bottom: 5px;
+        }
+
+        .chat-header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            max-height: 400px;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message.bot {
+            justify-content: flex-start;
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            position: relative;
+        }
+
+        .message.user .message-content {
+            background: #007bff;
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.bot .message-content {
+            background: white;
+            color: #333;
+            border: 1px solid #e9ecef;
+            border-bottom-left-radius: 4px;
+        }
+
+        .keyboard {
+            margin-top: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .keyboard button {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            padding: 8px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s;
+        }
+
+        .keyboard button:hover {
+            background: #007bff;
+            color: white;
+            border-color: #007bff;
+        }
+
+        .keyboard button.primary {
+            background: #007bff;
+            color: white;
+            border-color: #007bff;
+        }
+
+        .keyboard button.secondary {
+            background: #6c757d;
+            color: white;
+            border-color: #6c757d;
+        }
+
+        .keyboard button.negative {
+            background: #dc3545;
+            color: white;
+            border-color: #dc3545;
+        }
+
+        .chat-input {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #e9ecef;
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #dee2e6;
+            border-radius: 25px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .chat-input input:focus {
+            border-color: #007bff;
+        }
+
+        .chat-input button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .chat-input button:hover {
+            background: #0056b3;
+        }
+
+        .status {
+            text-align: center;
+            padding: 10px;
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            margin: 10px 20px;
+            border-radius: 8px;
+        }
+
+        .admin-panel {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            padding: 15px;
+            margin: 10px 20px;
+            border-radius: 8px;
+        }
+
+        .admin-panel h4 {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+
+        .admin-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .admin-buttons button {
+            background: #ffc107;
+            color: #212529;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .admin-buttons button:hover {
+            background: #e0a800;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+                max-width: 100%;
+            }
+            
+            .sidebar {
+                width: 100%;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <div class="logo">
+                <h1>🤖 ПВЗ Озон Бот</h1>
+                <p>Демо-интерфейс</p>
+            </div>
+            
+            <div class="user-selector">
+                <h3>👤 Выберите пользователя:</h3>
+                <button class="user-option active" data-user="123456789" data-name="Иванов Иван">
+                    👤 Иванов Иван (Сотрудник)
+                </button>
+                <button class="user-option" data-user="987654321" data-name="Петрова Анна">
+                    👩‍💼 Петрова Анна (Админ)
+                </button>
+                <button class="user-option" data-user="999999999" data-name="Неизвестный">
+                    ❓ Неизвестный пользователь
+                </button>
+            </div>
+            
+            <div class="features">
+                <h3>✨ Возможности бота:</h3>
+                <ul class="feature-list">
+                    <li>Просмотр графика смен</li>
+                    <li>Чтение новостей компании</li>
+                    <li>Список сотрудников</li>
+                    <li>Отметка выхода на смену</li>
+                    <li>Автоматические уведомления</li>
+                    <li>Админ-панель</li>
+                    <li>Интеграция с Google Sheets</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="chat-container">
+            <div class="chat-header">
+                <h2>💬 Чат с ботом</h2>
+                <p>Текущий пользователь: <span id="current-user">Иванов Иван</span></p>
+            </div>
+            
+            <div class="status">
+                🟢 Бот онлайн - Демо-режим активен
+            </div>
+            
+            <div class="chat-messages" id="chat-messages">
+                <!-- Сообщения будут добавляться здесь -->
+            </div>
+            
+            <div class="chat-input">
+                <input type="text" id="message-input" placeholder="Введите сообщение или команду..." 
+                       onkeypress="handleKeyPress(event)">
+                <button onclick="sendMessage()">Отправить</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Данные для демонстрации
+        const demoData = {
+            employees: [
+                {id: '001', name: 'Иванов Иван Иванович', position: 'Оператор ПВЗ', vk_id: '123456789'},
+                {id: '002', name: 'Петрова Анна Сергеевна', position: 'Менеджер ПВЗ', vk_id: '987654321'},
+                {id: '003', name: 'Сидоров Петр Александрович', position: 'Оператор ПВЗ', vk_id: '456789123'},
+            ],
+            schedule: [
+                {
+                    date: '2025-09-06',
+                    shift: 'Дневная',
+                    employee_id: '001',
+                    employee_name: 'Иванов Иван Иванович',
+                    start_time: '09:00',
+                    end_time: '18:00'
+                },
+                {
+                    date: '2025-09-07',
+                    shift: 'Вечерняя',
+                    employee_id: '002',
+                    employee_name: 'Петрова Анна Сергеевна',
+                    start_time: '14:00',
+                    end_time: '23:00'
+                }
+            ],
+            news: [
+                {
+                    id: '001',
+                    title: 'Обновление графика работы',
+                    content: 'С 1 февраля график работы изменен на 8-часовой рабочий день с перерывом на обед.',
+                    date: '15.01.2024'
+                },
+                {
+                    id: '002',
+                    title: 'Новые правила работы с клиентами',
+                    content: 'Введены новые стандарты обслуживания клиентов. Ознакомьтесь с инструкцией.',
+                    date: '10.01.2024'
+                }
+            ]
+        };
+
+        let currentUser = '123456789';
+        let currentUserName = 'Иванов Иван';
+
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', function() {
+            // Обработчики выбора пользователя
+            document.querySelectorAll('.user-option').forEach(button => {
+                button.addEventListener('click', function() {
+                    document.querySelectorAll('.user-option').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    currentUser = this.dataset.user;
+                    currentUserName = this.dataset.name;
+                    document.getElementById('current-user').textContent = currentUserName;
+                    clearChat();
+                    addBotMessage('👋 Привет! Я бот для сотрудников ПВЗ Озон. Напишите /start для начала работы.');
+                });
+            });
+
+            // Приветственное сообщение
+            addBotMessage('👋 Привет! Я бот для сотрудников ПВЗ Озон. Напишите /start для начала работы.');
+        });
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('message-input');
+            const message = input.value.trim();
+            
+            if (message) {
+                addUserMessage(message);
+                input.value = '';
+                processMessage(message);
+            }
+        }
+
+        function addUserMessage(message) {
+            const chatMessages = document.getElementById('chat-messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message user';
+            messageDiv.innerHTML = `
+                <div class="message-content">
+                    ${message}
+                </div>
+            `;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function addBotMessage(message, keyboard = null) {
+            const chatMessages = document.getElementById('chat-messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message bot';
+            
+            let keyboardHtml = '';
+            if (keyboard) {
+                keyboardHtml = `<div class="keyboard">${keyboard}</div>`;
+            }
+            
+            messageDiv.innerHTML = `
+                <div class="message-content">
+                    ${message}
+                    ${keyboardHtml}
+                </div>
+            `;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function clearChat() {
+            document.getElementById('chat-messages').innerHTML = '';
+        }
+
+        function processMessage(message) {
+            const lowerMessage = message.toLowerCase();
+            
+            // Небольшая задержка для имитации обработки
+            setTimeout(() => {
+                if (lowerMessage === '/start') {
+                    handleStart();
+                } else if (lowerMessage === '/admin') {
+                    handleAdmin();
+                } else if (lowerMessage.includes('мой график') || lowerMessage.includes('📅')) {
+                    handleMySchedule();
+                } else if (lowerMessage.includes('новости') || lowerMessage.includes('📰')) {
+                    handleNews();
+                } else if (lowerMessage.includes('сотрудники') || lowerMessage.includes('👥')) {
+                    handleEmployees();
+                } else if (lowerMessage.includes('отметить смену') || lowerMessage.includes('⏰')) {
+                    handleShiftCheckin();
+                } else if (lowerMessage.includes('помощь') || lowerMessage.includes('ℹ️')) {
+                    handleHelp();
+                } else {
+                    addBotMessage('❓ Не понимаю команду. Используйте кнопки меню или напишите /help для справки.');
+                }
+            }, 500);
+        }
+
+        function handleStart() {
+            const employee = demoData.employees.find(emp => emp.vk_id === currentUser);
+            
+            if (employee) {
+                const message = `👋 Привет, ${employee.name}!\n\nДобро пожаловать в бот для сотрудников ПВЗ Озон!\n\nЗдесь вы можете:\n• 📅 Посмотреть свой график смен\n• 📰 Читать новости компании\n• 👥 Найти коллег\n• ⏰ Отметить выход на смену\n\nВыберите нужное действие:`;
+                const keyboard = getMainKeyboard();
+                addBotMessage(message, keyboard);
+            } else {
+                addBotMessage('👋 Привет!\n\nДля использования бота необходимо быть зарегистрированным сотрудником ПВЗ Озон.\n\nОбратитесь к администратору для регистрации.');
+            }
+        }
+
+        function handleAdmin() {
+            if (currentUser === '987654321') {
+                const message = '🔧 Панель администратора\n\nВыберите действие:';
+                const keyboard = getAdminKeyboard();
+                addBotMessage(message, keyboard);
+            } else {
+                addBotMessage('❌ У вас нет прав администратора.');
+            }
+        }
+
+        function handleMySchedule() {
+            const employee = demoData.employees.find(emp => emp.vk_id === currentUser);
+            if (!employee) {
+                addBotMessage('❌ Сотрудник не найден в базе данных.');
+                return;
+            }
+
+            const employeeSchedule = demoData.schedule.filter(s => s.employee_id === employee.id);
+            
+            if (employeeSchedule.length === 0) {
+                addBotMessage('📅 У вас пока нет запланированных смен.', getMainKeyboard());
+            } else {
+                let message = '📅 Ваш график на ближайшее время:\n\n';
+                employeeSchedule.forEach(shift => {
+                    message += `📅 ${shift.date} (${shift.shift})\n`;
+                    message += `⏰ с ${shift.start_time} до ${shift.end_time}\n\n`;
+                });
+                addBotMessage(message, getMainKeyboard());
+            }
+        }
+
+        function handleNews() {
+            if (demoData.news.length === 0) {
+                addBotMessage('📰 Новостей пока нет.', getMainKeyboard());
+            } else {
+                let message = '📰 Последние новости:\n\n';
+                demoData.news.forEach(item => {
+                    message += `📌 ${item.title}\n`;
+                    message += `📅 ${item.date}\n`;
+                    message += `${item.content}\n\n`;
+                });
+                addBotMessage(message, getMainKeyboard());
+            }
+        }
+
+        function handleEmployees() {
+            let message = '👥 Сотрудники ПВЗ Озон:\n\n';
+            demoData.employees.forEach(emp => {
+                message += `👤 ${emp.name}\n`;
+                message += `💼 ${emp.position}\n\n`;
+            });
+            addBotMessage(message, getMainKeyboard());
+        }
+
+        function handleShiftCheckin() {
+            const employee = demoData.employees.find(emp => emp.vk_id === currentUser);
+            if (!employee) {
+                addBotMessage('❌ Сотрудник не найден в базе данных.');
+                return;
+            }
+
+            const now = new Date();
+            const today = now.toISOString().split('T')[0];
+            const currentTime = now.toTimeString().split(' ')[0].substring(0, 5);
+            
+            const employeeShift = demoData.schedule.find(s => s.employee_id === employee.id && s.date === today);
+            
+            if (!employeeShift) {
+                addBotMessage(`❌ У вас нет запланированной смены на ${today}`, getMainKeyboard());
+            } else {
+                const message = `✅ Вы успешно отметились на смену!\n\n📅 Дата: ${today}\n⏰ Время выхода: ${currentTime}\n🕐 Планируемое окончание: ${employeeShift.end_time}`;
+                addBotMessage(message, getMainKeyboard());
+            }
+        }
+
+        function handleHelp() {
+            const message = 'ℹ️ Справка по боту:\n\n📅 Мой график - посмотреть ваши смены\n📰 Новости - последние новости компании\n👥 Сотрудники - список коллег\n⏰ Отметить смену - зафиксировать выход на работу\n\nДля связи с администратором используйте команду /admin';
+            addBotMessage(message, getMainKeyboard());
+        }
+
+        function getMainKeyboard() {
+            return `
+                <button onclick="processMessage('📅 Мой график')">📅 Мой график</button>
+                <button onclick="processMessage('📰 Новости')">📰 Новости</button>
+                <button onclick="processMessage('👥 Сотрудники')">👥 Сотрудники</button>
+                <button onclick="processMessage('⏰ Отметить смену')">⏰ Отметить смену</button>
+                <button onclick="processMessage('ℹ️ Помощь')">ℹ️ Помощь</button>
+            `;
+        }
+
+        function getAdminKeyboard() {
+            return `
+                <button onclick="processMessage('📊 Статистика')">📊 Статистика</button>
+                <button onclick="processMessage('📝 Добавить новость')">📝 Добавить новость</button>
+                <button onclick="processMessage('👥 Управление сотрудниками')">👥 Управление сотрудниками</button>
+                <button onclick="processMessage('📅 Управление графиком')">📅 Управление графиком</button>
+                <button onclick="processMessage('🔙 Главное меню')">🔙 Главное меню</button>
+            `;
+        }
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
